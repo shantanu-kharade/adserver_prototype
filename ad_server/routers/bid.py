@@ -18,23 +18,21 @@ async def fire_nurl(nurl: str, price: float):
 async def receive_bid(request: BidRequest, background_tasks: BackgroundTasks):
     result = await run_auction(request)
     
+    # Log the auction result regardless of fill
+    background_tasks.add_task(
+        log_auction,
+        auction_id=result.get("auction_id", request.id),
+        imp_id=result.get("imp_id", request.imp[0].id if request.imp else "unknown"),
+        winner_seat=result.get("seat", "None"),
+        winner_price=result.get("price", 0.0),
+        all_bids=result.get("all_bids", []),
+        adm=result.get("adm", "No Fill")
+    )
+
     if result.get("status") == "no_fill":
         return {"status": "no_fill"}
         
     # Schedule background task to fire nurl
-    if result.get("nurl"):
-        background_tasks.add_task(fire_nurl, result["nurl"], result["price"])
-        
-    # Log the auction result
-    background_tasks.add_task(
-        log_auction,
-        auction_id=result["auction_id"],
-        imp_id=result["imp_id"],
-        winner_seat=result["seat"],
-        winner_price=result["price"],
-        all_bids=result.get("all_bids", []),
-        adm=result["adm"]
-    )
     
     # Exclude nurl from the client response as per sample format
     response_data = {

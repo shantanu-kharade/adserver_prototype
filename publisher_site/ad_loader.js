@@ -18,7 +18,7 @@ function getUserId() {
     return uid;
 }
 
-const AD_SERVER_URL = "http://localhost:8000";
+const AD_SERVER_URL = "http://127.0.0.1:8000";
 
 async function fetchAd(slotId) {
     const slotEl = document.getElementById(slotId);
@@ -48,7 +48,7 @@ async function fetchAd(slotId) {
             ip: "192.168.1.1",
             language: navigator.language
         },
-        tmax: 150
+        tmax: 300
     };
 
     const startTime = performance.now();

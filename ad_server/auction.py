@@ -5,10 +5,19 @@ from typing import Dict, Any
 from .models import BidRequest, BidResponse
 
 DSP_ENDPOINTS = {
-    "dsp-a": "http://localhost:8001/bid",
-    "dsp-b": "http://localhost:8002/bid",
-    "dsp-c": "http://localhost:8003/bid",
+    "dsp-a": "http://127.0.0.1:8001/bid",
+    "dsp-b": "http://127.0.0.1:8002/bid",
+    "dsp-c": "http://127.0.0.1:8003/bid",
 }
+
+# Persistent HTTP client for connection pooling
+global_client = None
+
+async def get_client() -> httpx.AsyncClient:
+    global global_client
+    if global_client is None:
+        global_client = httpx.AsyncClient()
+    return global_client
 
 async def fetch_bid(client: httpx.AsyncClient, name: str, url: str, payload: dict, timeout_ms: int):
     try:
@@ -28,11 +37,11 @@ async def run_auction(bid_request: BidRequest) -> Dict[str, Any]:
     timeout_ms = bid_request.tmax
     
     tasks = []
-    async with httpx.AsyncClient() as client:
-        for name, url in DSP_ENDPOINTS.items():
-            tasks.append(fetch_bid(client, name, url, payload, timeout_ms))
-            
-        results = await asyncio.gather(*tasks)
+    client = await get_client()
+    for name, url in DSP_ENDPOINTS.items():
+        tasks.append(fetch_bid(client, name, url, payload, timeout_ms))
+        
+    results = await asyncio.gather(*tasks)
 
     bids = []
     # parse responses

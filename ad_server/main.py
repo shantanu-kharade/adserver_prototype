@@ -35,7 +35,6 @@ async def dashboard_ui():
     <html>
     <head>
         <title>Ad Server Dashboard</title>
-        <meta http-equiv="refresh" content="3">
         <style>
             body { font-family: 'Inter', sans-serif; background: #121212; color: #fff; padding: 20px; }
             h1 { color: #bb86fc; }
@@ -103,7 +102,7 @@ async def dashboard_ui():
                 }
             }
             fetchLogs();
-            setInterval(fetchLogs, 3000);
+            setInterval(fetchLogs, 60000); // Reload data every 1 minute
         </script>
     </body>
     </html>
@@ -113,9 +112,9 @@ async def dashboard_ui():
 @app.get("/health")
 async def health_check():
     dsp_endpoints = [
-        "http://localhost:8001/health",
-        "http://localhost:8002/health",
-        "http://localhost:8003/health"
+        "http://127.0.0.1:8001/health",
+        "http://127.0.0.1:8002/health",
+        "http://127.0.0.1:8003/health"
     ]
     statuses = {}
     async with httpx.AsyncClient() as client:
